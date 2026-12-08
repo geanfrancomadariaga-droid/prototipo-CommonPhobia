@@ -4,4 +4,15 @@
 PresetManager:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_DefaultPresets: {}
+  m_DefaultPresets:
+  - first:
+      m_NativeTypeID: 1006
+      m_ManagedTypePPtr: {fileID: 0}
+      m_ManagedTypeFallback: 
+    second:
+    - m_Preset: {fileID: 2655988077585873504, guid: c1b84655c3e279b40aeecc71787fe525, type: 2}
+      m_Filter: glob:"Assets/_Project/Art/Pixel/**"
+      m_Disabled: 0
+    - m_Preset: {fileID: 2655988077585873504, guid: 2fa2b7e55c4df664093715c09209f5ee, type: 2}
+      m_Filter: glob:"Assets/_Project/Art/Portraits/**"
+      m_Disabled: 0
