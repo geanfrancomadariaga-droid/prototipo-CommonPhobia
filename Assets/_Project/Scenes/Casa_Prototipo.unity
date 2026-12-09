@@ -166,6 +166,7 @@ MonoBehaviour:
   alphaFalloffPerBubble: 0.22
   lettersPerSecond: 45
   eventHandlers: []
+  mouthFrameDuration: 0.12
   fadeInDuration: 0.25
   fadeOutDuration: 0.2
 --- !u!224 &61085864
