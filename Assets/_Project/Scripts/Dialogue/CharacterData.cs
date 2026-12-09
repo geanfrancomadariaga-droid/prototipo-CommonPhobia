@@ -17,7 +17,12 @@ namespace CommonPhobia.Dialogue
         public struct Expression
         {
             public string name;
+            [Tooltip("Retrato con la boca cerrada.")]
             public Sprite sprite;
+            [Tooltip("Opcional. Misma expresión con la boca abierta; se alterna con 'sprite' mientras el personaje habla.")]
+            public Sprite talkingSprite;
+
+            public bool CanTalk => sprite != null && talkingSprite != null;
         }
 
         [Tooltip("Nombre tal como se escribe en Yarn antes de los dos puntos. " +
@@ -40,33 +45,33 @@ namespace CommonPhobia.Dialogue
         public string DefaultExpression => defaultExpression;
 
         /// <summary>
-        /// Devuelve el retrato de la expresión pedida. Si no existe (o no se
-        /// pide ninguna) usa la expresión por defecto, y si tampoco existe, la
-        /// primera de la lista.
+        /// Devuelve la expresión pedida. Si no existe (o no se pide ninguna)
+        /// usa la expresión por defecto, y si tampoco existe, la primera de la
+        /// lista.
         /// </summary>
-        public Sprite GetPortrait(string expression)
+        public Expression GetExpression(string expression)
         {
             if (!string.IsNullOrWhiteSpace(expression))
             {
-                if (TryGetSprite(expression, out var sprite)) return sprite;
+                if (TryGetExpression(expression, out var found)) return found;
                 Debug.LogWarning($"[CharacterData] {name} no tiene la expresión '{expression}'. Se usa '{defaultExpression}'.", this);
             }
 
-            if (TryGetSprite(defaultExpression, out var fallback)) return fallback;
-            return expressions.Count > 0 ? expressions[0].sprite : null;
+            if (TryGetExpression(defaultExpression, out var fallback)) return fallback;
+            return expressions.Count > 0 ? expressions[0] : default;
         }
 
-        private bool TryGetSprite(string expression, out Sprite sprite)
+        public bool TryGetExpression(string expression, out Expression result)
         {
             foreach (var e in expressions)
             {
-                if (string.Equals(e.name, expression, StringComparison.OrdinalIgnoreCase))
+                if (e.sprite != null && string.Equals(e.name, expression, StringComparison.OrdinalIgnoreCase))
                 {
-                    sprite = e.sprite;
-                    return sprite != null;
+                    result = e;
+                    return true;
                 }
             }
-            sprite = null;
+            result = default;
             return false;
         }
 

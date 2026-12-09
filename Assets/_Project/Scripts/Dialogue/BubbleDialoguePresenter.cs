@@ -51,6 +51,10 @@ namespace CommonPhobia.Dialogue
         [Tooltip("Manejadores de marcado extra. El LineAdvancer se añade solo; no hace falta ponerlo aquí.")]
         [SerializeField] private List<ActionMarkupHandler> eventHandlers = new();
 
+        [Header("Boca")]
+        [Tooltip("Segundos entre boca cerrada y abierta mientras se escribe la línea.")]
+        [SerializeField, Min(0.01f)] private float mouthFrameDuration = 0.12f;
+
         [Header("Fundido")]
         [SerializeField, Min(0f)] private float fadeInDuration = 0.25f;
         [SerializeField, Min(0f)] private float fadeOutDuration = 0.2f;
@@ -89,7 +93,7 @@ namespace CommonPhobia.Dialogue
             leftPortrait.HideImmediate();
             rightPortrait.HideImmediate();
             if (protagonist != null)
-                SlotFor(protagonist).Show(protagonist, protagonist.GetPortrait(null), speaking: false);
+                SlotFor(protagonist).Show(protagonist, protagonist.GetExpression(null), speaking: false);
 
             if (rootGroup != null)
                 await Effects.FadeAlphaAsync(rootGroup, 0f, 1f, fadeInDuration, token).SuppressCancellationThrow();
@@ -111,7 +115,7 @@ namespace CommonPhobia.Dialogue
             if (character == null && !string.IsNullOrWhiteSpace(line.CharacterName))
                 Debug.LogWarning($"[BubbleDialoguePresenter] '{line.CharacterName}' no está en la CharacterDatabase.", this);
 
-            UpdatePortraits(character, GetExpression(line));
+            var speakingSlot = UpdatePortraits(character, GetExpression(line));
 
             var text = line.TextWithoutCharacterName;
             string speaker = character != null ? character.DisplayName : line.CharacterName;
@@ -123,7 +127,17 @@ namespace CommonPhobia.Dialogue
             bubble.RebuildLayout();
             PushBubbles(bubble);
 
-            await typewriter.RunTypewriter(text, token.HurryUpToken).SuppressCancellationThrow();
+            // La boca se mueve solo mientras se escribe; al completarse la
+            // línea (sola o con la E) vuelve a quedar cerrada.
+            if (speakingSlot != null) speakingSlot.StartTalking(mouthFrameDuration);
+            try
+            {
+                await typewriter.RunTypewriter(text, token.HurryUpToken).SuppressCancellationThrow();
+            }
+            finally
+            {
+                if (speakingSlot != null) speakingSlot.StopTalking();
+            }
             await YarnTask.WaitUntilCanceled(token.NextContentToken).SuppressCancellationThrow();
 
             // No se llama a ContentDidDismiss: pondría maxVisibleCharacters a 0
@@ -146,20 +160,23 @@ namespace CommonPhobia.Dialogue
         private PortraitSlot SlotFor(CharacterData c) =>
             c.Side == CharacterData.PortraitSide.Left ? leftPortrait : rightPortrait;
 
-        private void UpdatePortraits(CharacterData speaker, string expression)
+        /// <summary>Actualiza los retratos y devuelve el del que habla (null si es el narrador).</summary>
+        private PortraitSlot UpdatePortraits(CharacterData speaker, string expression)
         {
             if (speaker == null)
             {
                 // Narrador: los dos retratos se apagan.
                 leftPortrait.SetSpeaking(false);
                 rightPortrait.SetSpeaking(false);
-                return;
+                return null;
             }
 
             var slot = SlotFor(speaker);
             var other = slot == leftPortrait ? rightPortrait : leftPortrait;
-            slot.Show(speaker, speaker.GetPortrait(expression), speaking: true);
+            slot.Show(speaker, speaker.GetExpression(expression), speaking: true);
             other.SetSpeaking(false);
+            other.StopTalking();
+            return slot;
         }
 
         // ---------- Burbujas ----------

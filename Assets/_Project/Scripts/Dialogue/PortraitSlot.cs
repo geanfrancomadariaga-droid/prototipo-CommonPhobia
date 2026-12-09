@@ -23,6 +23,10 @@ namespace CommonPhobia.Dialogue
         private float grayscale, brightness = 1f, alpha;
         private float targetGrayscale, targetBrightness = 1f, targetAlpha;
 
+        private CharacterData.Expression expression;
+        private bool talking, mouthOpen;
+        private float mouthTimer, mouthFrameDuration = 0.12f;
+
         public CharacterData Character { get; private set; }
 
         private void Awake()
@@ -49,14 +53,41 @@ namespace CommonPhobia.Dialogue
             if (material != null) Destroy(material);
         }
 
-        /// <summary>Muestra un personaje con una expresión, hablando o escuchando.</summary>
-        public void Show(CharacterData character, Sprite sprite, bool speaking)
+        /// <summary>
+        /// Muestra un personaje con una expresión. speaking decide color o gris;
+        /// la boca se anima aparte con StartTalking/StopTalking.
+        /// </summary>
+        public void Show(CharacterData character, CharacterData.Expression expression, bool speaking)
         {
-            if (sprite != null) image.sprite = sprite;
+            StopTalking();
+            this.expression = expression;
+            if (expression.sprite != null) image.sprite = expression.sprite;
             Character = character;
             targetAlpha = 1f;
             SetSpeaking(speaking);
         }
+
+        /// <summary>
+        /// Alterna boca cerrada y abierta cada frameDuration segundos. Si la
+        /// expresión no tiene versión hablando, el retrato se queda quieto.
+        /// </summary>
+        public void StartTalking(float frameDuration)
+        {
+            mouthFrameDuration = Mathf.Max(0.01f, frameDuration);
+            talking = expression.CanTalk;
+            mouthOpen = false;
+            mouthTimer = 0f;
+        }
+
+        /// <summary>Deja de animar la boca y la deja cerrada.</summary>
+        public void StopTalking()
+        {
+            talking = false;
+            mouthOpen = false;
+            if (expression.sprite != null) image.sprite = expression.sprite;
+        }
+
+        public bool IsTalking => talking;
 
         public void SetSpeaking(bool speaking)
         {
@@ -66,6 +97,8 @@ namespace CommonPhobia.Dialogue
 
         public void HideImmediate()
         {
+            StopTalking();
+            expression = default;
             Character = null;
             grayscale = targetGrayscale = inactiveGrayscale;
             brightness = targetBrightness = inactiveBrightness;
@@ -80,6 +113,19 @@ namespace CommonPhobia.Dialogue
             brightness = Mathf.MoveTowards(brightness, targetBrightness, step);
             alpha = Mathf.MoveTowards(alpha, targetAlpha, step);
             Apply();
+
+            if (talking)
+            {
+                mouthTimer += Time.unscaledDeltaTime;
+                if (mouthTimer >= mouthFrameDuration)
+                {
+                    // % y no -=: tras un tirón de frame se alterna una sola
+                    // vez, en lugar de cambiar en cada frame hasta ponerse al día.
+                    mouthTimer %= mouthFrameDuration;
+                    mouthOpen = !mouthOpen;
+                    image.sprite = mouthOpen ? expression.talkingSprite : expression.sprite;
+                }
+            }
         }
 
         private void Apply()
