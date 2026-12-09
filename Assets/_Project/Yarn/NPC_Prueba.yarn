@@ -1,0 +1,16 @@
+title: NPC_Saludo
+---
+<<declare $veces_hablado = 0>>
+NPC: ¡Hola! Pasa, pasa.
+<<if $veces_hablado == 0>>
+    NPC: No te había visto antes por esta casa.
+<<elseif $veces_hablado == 1>>
+    NPC: Ah, eres tú otra vez. Ya habíamos hablado una vez.
+<<else>>
+    NPC: Ya van {$veces_hablado} veces que hablamos. ¿Estás bien?
+<<endif>>
+<<set $veces_hablado += 1>>
+NPC: Ten cuidado con el pasillo, de noche cruje mucho.
+Jugador: Lo tendré en cuenta.
+NPC: Bueno, aquí estaré si me necesitas.
+===

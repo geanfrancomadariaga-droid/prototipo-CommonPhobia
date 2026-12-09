@@ -1,0 +1,12 @@
+{
+  "projectFileVersion": 5,
+  "sourceFiles": [
+    "**/*.yarn"
+  ],
+  "excludeFiles": [],
+  "localisation": {},
+  "baseLanguage": "es",
+  "compilerOptions": {
+    "diagnosticsSeverity": {}
+  }
+}
