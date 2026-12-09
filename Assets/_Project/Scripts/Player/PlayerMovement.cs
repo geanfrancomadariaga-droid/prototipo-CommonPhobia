@@ -5,7 +5,8 @@ namespace CommonPhobia.Player
 {
     /// <summary>
     /// Movimiento lateral del jugador. Lee la acción "Player/Move" de las
-    /// Project-wide Actions del Input System y solo usa el eje X.
+    /// Project-wide Actions del Input System y solo usa el eje X. La
+    /// velocidad vertical la deja a la física (gravedad y salto).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
@@ -17,8 +18,14 @@ namespace CommonPhobia.Player
         private InputAction moveAction;
         private float horizontalInput;
 
-        /// <summary>Permite bloquear el movimiento (p. ej. durante un diálogo).</summary>
+        /// <summary>
+        /// Permite bloquear el control del jugador (p. ej. durante un diálogo).
+        /// PlayerJump y PlayerCrouch también lo respetan.
+        /// </summary>
         public bool CanMove { get; set; } = true;
+
+        /// <summary>Multiplica la velocidad lateral (p. ej. 0.5 al agacharse).</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
 
         private void Awake()
         {
@@ -35,7 +42,7 @@ namespace CommonPhobia.Player
 
         private void FixedUpdate()
         {
-            body.linearVelocity = new Vector2(horizontalInput * moveSpeed, body.linearVelocity.y);
+            body.linearVelocity = new Vector2(horizontalInput * moveSpeed * SpeedMultiplier, body.linearVelocity.y);
         }
     }
 }
