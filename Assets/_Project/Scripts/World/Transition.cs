@@ -172,14 +172,16 @@ namespace CommonPhobia.World
 
         private bool IsUpHeld() => moveAction.ReadValue<Vector2>().y > upThreshold;
 
-        private static bool IsGrounded(PlayerMovement player)
+        private bool IsGrounded(PlayerMovement player)
         {
             if (player.TryGetComponent(out IGroundedProvider grounded))
                 return grounded.IsGrounded;
 
-            // Sin detector de suelo: se considera en el suelo si no se mueve en vertical.
-            var body = player.GetComponent<Rigidbody2D>();
-            return body == null || Mathf.Abs(body.linearVelocity.y) < 0.01f;
+            // Sin detector de suelo no se puede saber si está en el aire:
+            // no se permite la transición y se avisa de la configuración.
+            Debug.LogWarning($"[Transition] {player.name} no tiene un IGroundedProvider (p. ej. GroundCheck).", this);
+            waitForUpRelease = true;
+            return false;
         }
 
         private static bool TryGetPlayer(Collider2D other, out PlayerMovement player)

@@ -8,7 +8,7 @@ namespace CommonPhobia.Player
     /// el collider para que las paredes laterales no cuenten como suelo.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class GroundCheck : MonoBehaviour
+    public class GroundCheck : MonoBehaviour, IGroundedProvider
     {
         [SerializeField] private LayerMask groundLayers;
         [Tooltip("Alto de la caja de detección bajo los pies, en unidades.")]
