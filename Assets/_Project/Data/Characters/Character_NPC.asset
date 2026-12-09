@@ -16,8 +16,7 @@ MonoBehaviour:
   displayName: NPC
   side: 1
   expressions:
-  - name: neutral
-    sprite: {fileID: 21300000, guid: 341043c366b2b7e43b6df6d280256440, type: 3}
-  - name: sorprendido
-    sprite: {fileID: 21300000, guid: 54aa07747a8064548905c335152bed5e, type: 3}
-  defaultExpression: neutral
+  - name: relajado
+    sprite: {fileID: 21300000, guid: d649dd458f4c49f478151e371bedb8a5, type: 3}
+    talkingSprite: {fileID: 21300000, guid: 159fd237774a0da439199a05b66637ad, type: 3}
+  defaultExpression: relajado

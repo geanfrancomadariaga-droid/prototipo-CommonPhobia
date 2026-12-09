@@ -4,13 +4,13 @@ title: NPC_Saludo
 La puerta de la sala está entreabierta. Alguien tararea dentro.
 NPC: ¡Hola! Pasa, pasa.
 <<if $veces_hablado == 0>>
-    NPC: ¡Vaya! No te había visto antes por esta casa. #expr:sorprendido
+    NPC: ¡Vaya! No te había visto antes por esta casa. #expr:relajado
     Jugador: Acabo de llegar. Estoy conociendo el lugar.
 <<elseif $veces_hablado == 1>>
     NPC: Ah, eres tú otra vez. Ya habíamos hablado una vez.
     Jugador: Sí, perdona. Me volví a perder.
 <<else>>
-    NPC: ¿Otra vez? Ya van {$veces_hablado} veces que hablamos. ¿Estás bien? #expr:sorprendido
+    NPC: ¿Otra vez? Ya van {$veces_hablado} veces que hablamos. ¿Estás bien? #expr:relajado
     Jugador: Creo que sí...
 <<endif>>
 <<set $veces_hablado += 1>>
